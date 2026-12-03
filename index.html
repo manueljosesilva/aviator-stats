@@ -5,83 +5,99 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Aviator Stats">
+    <meta name="apple-mobile-web-app-title" content="Aviator Guardião">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <title>Aviator Stats</title>
+    <title>Aviator Guardião</title>
     <link rel="manifest" href="manifest.json">
     
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
     <style>
-        :root { --bg: #121212; --card: #1e1e1e; --text: #ffffff; --accent: #b900ff; --blue: #00bfff; }
+        :root { --bg: #0a0a0a; --card: #1a1a1a; --text: #ffffff; --accent: #b900ff; --blue: #00bfff; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 15px; }
         .container { max-width: 600px; margin: 0 auto; padding-bottom: 30px; }
-        h1 { text-align: center; font-size: 1.5rem; color: var(--blue); margin-bottom: 20px;}
-        .card { background: var(--card); border-radius: 12px; padding: 15px; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        h1 { text-align: center; font-size: 1.6rem; color: #fff; margin-bottom: 20px; text-shadow: 0 0 10px var(--blue);}
+        
+        .card { background: var(--card); border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.5); border: 1px solid #333; }
+        
         .input-group { display: flex; gap: 10px; margin-bottom: 10px; }
         .input-box { flex: 1; }
-        .input-box label { font-size: 0.8rem; color: #aaa; display: block; margin-bottom: 4px; }
-        .input-box input { width: 100%; padding: 10px; background: #2a2a2a; color: white; border: 1px solid #444; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
-        button { width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 10px; color: white;}
-        button:active { opacity: 0.7; }
-        .btn-analisar { background: var(--accent); }
-        .btn-calcular { background: #ff9800; }
-        .btn-foto { background: #007aff; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.1rem; padding: 16px;}
+        .input-box label { font-size: 0.75rem; color: #888; display: block; margin-bottom: 5px; font-weight: bold; text-transform: uppercase;}
+        .input-box input { width: 100%; padding: 12px; background: #222; color: white; border: 1px solid #444; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        
+        button { width: 100%; padding: 16px; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 10px; color: white; transition: transform 0.1s;}
+        button:active { transform: scale(0.98); }
+        .btn-calcular { background: linear-gradient(135deg, #ff9800, #f57c00); box-shadow: 0 4px 15px rgba(255,152,0,0.3); }
+        .btn-foto { background: linear-gradient(135deg, #007aff, #005bb5); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.2rem; padding: 18px; box-shadow: 0 4px 15px rgba(0,122,255,0.3);}
         .btn-foto input[type="file"] { display: none; }
-        #alertBox { display: none; padding: 20px; border-radius: 12px; text-align: center; font-weight: bold; font-size: 1.3rem; margin-bottom: 15px; box-shadow: 0 0 20px rgba(0,0,0,0.6); border: 2px solid #fff; }
-        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
-        .stat-box { background: #2a2a2a; padding: 12px; border-radius: 8px; text-align: center; }
-        .stat-value { font-size: 1.3rem; font-weight: bold; color: var(--blue); }
-        .stat-label { font-size: 0.75rem; color: #aaa; margin-top: 4px;}
-        .chart-container { position: relative; height: 250px; width: 100%; margin-top: 15px;}
-        #riskResult { display: none; margin-top: 15px; padding: 15px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 1.1rem; }
-        #loading { display: none; text-align: center; margin-top: 10px; color: var(--blue); font-weight: bold; font-size: 1.1rem;}
-        .spinner { border: 4px solid #333; border-top: 4px solid var(--blue); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 10px auto; }
+        
+        #alertBox { display: none; padding: 25px; border-radius: 16px; text-align: center; font-weight: bold; font-size: 1.4rem; margin-bottom: 20px; border: 3px solid #fff; box-shadow: 0 0 30px rgba(0,0,0,0.8); animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+        
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+        .stat-box { background: #252525; padding: 15px; border-radius: 12px; text-align: center; border-left: 4px solid var(--blue); }
+        .stat-value { font-size: 1.5rem; font-weight: bold; color: var(--blue); }
+        .stat-label { font-size: 0.75rem; color: #aaa; margin-top: 5px; text-transform: uppercase; letter-spacing: 1px;}
+        
+        .chart-container { position: relative; height: 250px; width: 100%; margin-top: 20px;}
+        #riskResult { display: none; margin-top: 15px; padding: 15px; border-radius: 12px; text-align: center; font-weight: bold; font-size: 1rem; border: 1px solid #444;}
+        
+        #loading { display: none; text-align: center; margin-top: 15px; color: var(--blue); font-weight: bold; }
+        .spinner { border: 4px solid #222; border-top: 4px solid var(--blue); border-radius: 50%; width: 40px; height: 40px; animation: spin 0.8s linear infinite; margin: 10px auto; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .history-list { list-style: none; padding: 0; margin: 0; max-height: 150px; overflow-y: auto; }
+        .history-list li { padding: 8px; border-bottom: 1px solid #333; font-size: 0.85rem; display: flex; justify-content: space-between; }
+        .tag-green { color: #4caf50; font-weight: bold; }
+        .tag-red { color: #f44336; font-weight: bold; }
+        .tag-yellow { color: #ff9800; font-weight: bold; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Aviator Stats 🤖</h1>
+        <h1>Aviator Guardião 🛡️</h1>
+        
         <div id="alertBox"></div>
 
         <div class="card">
-            <p style="margin-top:0; font-size: 0.9rem; color: #ccc; text-align: center;">Envie o print e o robô fará o resto:</p>
+            <p style="margin-top:0; font-size: 0.9rem; color: #aaa; text-align: center;">Envie o print do gráfico para análise:</p>
             <button class="btn-foto" onclick="document.getElementById('imageInput').click()">
-                📷 ENVIAR PRINT (ROBÔ)
+                📸 ANALISAR TELA (ROBÔ)
                 <input type="file" id="imageInput" accept="image/*" onchange="processarImagem(event)">
             </button>
-            <div id="loading">
-                <div class="spinner"></div>
-                Analisando o gráfico...
-            </div>
+            <div id="loading"><div class="spinner"></div>Processando dados...</div>
             <textarea id="historyInput" style="display:none;"></textarea>
-            <button class="btn-analisar" style="background: #333; font-size: 0.8rem; padding: 10px; margin-top: 15px;" onclick="analisar()">Reanalisar (se necessário)</button>
+            <button style="background: #333; font-size: 0.8rem; padding: 10px; margin-top: 10px;" onclick="analisar()">Reprocessar Texto Manual</button>
         </div>
 
         <div class="card" id="results" style="display: none;">
-            <h3 style="margin-top:0; text-align:center;">Estatísticas Reais</h3>
+            <h3 style="margin-top:0; text-align:center; color:#fff;">Análise Estatística</h3>
             <div class="stats-grid">
                 <div class="stat-box"><div class="stat-value" id="totalRodadas">0</div><div class="stat-label">Rodadas</div></div>
                 <div class="stat-box"><div class="stat-value" id="media">0.00x</div><div class="stat-label">Média Geral</div></div>
-                <div class="stat-box"><div class="stat-value" id="acima2x">0%</div><div class="stat-label">Acima de 2.00x</div></div>
-                <div class="stat-box"><div class="stat-value" id="acima10x">0%</div><div class="stat-label">Acima de 10.00x</div></div>
+                <div class="stat-box"><div class="stat-value" id="acima2x">0%</div><div class="stat-label">Acima 2.00x</div></div>
+                <div class="stat-box"><div class="stat-value" id="acima10x">0%</div><div class="stat-label">Acima 10.00x</div></div>
             </div>
             <div class="chart-container"><canvas id="myChart"></canvas></div>
         </div>
 
         <div class="card" id="riskCalc" style="display: none;">
-            <h3 style="margin-top:0; text-align:center;">🛡️ Calculadora de Risco</h3>
+            <h3 style="margin-top:0; text-align:center; color:#fff;">🛡️ Gestão de Banca</h3>
             <div class="input-group">
-                <div class="input-box"><label>Banca Total (R$)</label><input type="number" id="bancaTotal" value="100" inputmode="decimal"></div>
-                <div class="input-box"><label>Aposta por Rodada (R$)</label><input type="number" id="apostaRodada" value="5" inputmode="decimal"></div>
+                <div class="input-box"><label>Banca (R$)</label><input type="number" id="bancaTotal" value="100" inputmode="decimal"></div>
+                <div class="input-box"><label>Aposta (R$)</label><input type="number" id="apostaRodada" value="5" inputmode="decimal"></div>
             </div>
             <div class="input-group">
-                <div class="input-box"><label>Objetivo de Saída (Multiplicador)</label><input type="number" id="alvoSaida" value="2.0" step="0.1" inputmode="decimal"></div>
+                <div class="input-box"><label>Alvo de Saída (x)</label><input type="number" id="alvoSaida" value="2.0" step="0.1" inputmode="decimal"></div>
             </div>
-            <button class="btn-calcular" onclick="calcularRisco()">Calcular Risco Matemático</button>
+            <button class="btn-calcular" onclick="calcularRisco()">Calcular Risco</button>
             <div id="riskResult"></div>
+        </div>
+
+        <div class="card" id="logCard" style="display: none;">
+            <h3 style="margin-top:0; text-align:center; color:#fff;">Últimos Alertas</h3>
+            <ul class="history-list" id="logList"></ul>
         </div>
     </div>
 
@@ -95,6 +111,7 @@
             const alertBox = document.getElementById('alertBox');
             document.getElementById('results').style.display = 'none';
             document.getElementById('riskCalc').style.display = 'none';
+            document.getElementById('logCard').style.display = 'none';
             alertBox.style.display = 'none';
             loadingDiv.style.display = 'block';
 
@@ -140,6 +157,7 @@
 
             document.getElementById('results').style.display = 'block';
             document.getElementById('riskCalc').style.display = 'block';
+            document.getElementById('logCard').style.display = 'block';
             document.getElementById('totalRodadas').innerText = total;
             document.getElementById('media').innerText = media.toFixed(2) + 'x';
             document.getElementById('acima2x').innerText = ((acima2 / total) * 100).toFixed(1) + '%';
@@ -152,29 +170,51 @@
 
         function gerarAlertaEntrada(valores) {
             const alertBox = document.getElementById('alertBox');
-            const ultimasRodadas = valores.slice(-5); 
+            const ultimasRodadas = valores.slice(-6); 
             
-            if (ultimasRodadas.length < 3) {
+            if (ultimasRodadas.length < 4) {
                 alertBox.style.display = 'block';
-                alertBox.style.backgroundColor = '#555';
-                alertBox.innerHTML = `⚪ DADOS INSUFICIENTES<br><span style="font-size:0.9rem;">Preciso de mais números.</span>`;
+                alertBox.style.backgroundColor = '#333';
+                alertBox.style.borderColor = '#555';
+                alertBox.innerHTML = `⚪ DADOS INSUFICIENTES`;
                 return; 
             }
 
             const mediaRecente = ultimasRodadas.reduce((a, b) => a + b, 0) / ultimasRodadas.length;
-            const temQuedaForte = ultimasRodadas.slice(-3).every(v => v < 1.4); 
+            const ultimaRodada = valores[valores.length - 1]; // A última que apareceu no print
+            const penultimaRodada = valores[valores.length - 2];
+            
+            // Lógica do Modo Conservador:
+            // Exige que a última rodada tenha sido baixa (ex: < 1.4x) para dar um "sinal de recuperação"
+            // E a penúltima tem que ter sido alta (ex: > 2.0x) para mostrar que o pico aconteceu.
 
             alertBox.style.display = 'block';
-            if (mediaRecente >= 1.8 && !temQuedaForte) {
-                alertBox.style.backgroundColor = '#1b5e20'; alertBox.style.borderColor = '#4caf50';
-                alertBox.innerHTML = `🟢 PODE ENTRAR!<br><span style="font-size:0.9rem;">Média recente: ${mediaRecente.toFixed(2)}x</span>`;
-            } else if (temQuedaForte) {
-                alertBox.style.backgroundColor = '#b71c1c'; alertBox.style.borderColor = '#f44336';
-                alertBox.innerHTML = `🔴 NÃO ENTRA!<br><span style="font-size:0.9rem;">Avião caindo rápido seguido.</span>`;
+            
+            if (ultimaRodada < 1.5 && penultimaRodada > 2.0 && mediaRecente > 1.6) {
+                alertBox.style.backgroundColor = '#1b5e20'; 
+                alertBox.style.borderColor = '#4caf50';
+                alertBox.innerHTML = `🟢 SINAL DE ENTRADA<br><span style="font-size:0.9rem; font-weight:normal;">Padrão conservador detectado.<br>Última quebra foi baixa (${ultimaRodada.toFixed(2)}x).<br>Tente saída rápida (1.5x a 2.0x).</span>`;
+                addLog("SINAL VERDE", "tag-green");
+            } else if (ultimaRodada < 1.2 && penultimaRodada < 1.5 && valores[valores.length - 3] < 1.5) {
+                alertBox.style.backgroundColor = '#b71c1c'; 
+                alertBox.style.borderColor = '#f44336';
+                alertBox.innerHTML = `🔴 PERIGO (NÃO ENTRA)<br><span style="font-size:0.9rem; font-weight:normal;">Sequência de quedas rápidas detectada.<br>Aguarde o mercado respirar.</span>`;
+                addLog("PERIGO VERMELHO", "tag-red");
             } else {
-                alertBox.style.backgroundColor = '#f57c00'; alertBox.style.borderColor = '#ffb74d';
-                alertBox.innerHTML = `🟡 MOMENTO NORMAL<br><span style="font-size:0.9rem;">Média: ${mediaRecente.toFixed(2)}x. Cautela.</span>`;
+                alertBox.style.backgroundColor = '#e65100'; 
+                alertBox.style.borderColor = '#ff9800';
+                alertBox.innerHTML = `🟡 MOMENTO NEUTRO<br><span style="font-size:0.9rem; font-weight:normal;">Sem padrão claro. O robô aconselha esperar.<br>Média atual: ${mediaRecente.toFixed(2)}x</span>`;
+                addLog("NEUTRO", "tag-yellow");
             }
+        }
+
+        function addLog(tipo, classe) {
+            const list = document.getElementById('logList');
+            const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            const li = document.createElement('li');
+            li.innerHTML = `<span>${time}</span> <span class="${classe}">${tipo}</span>`;
+            list.prepend(li);
+            if (list.children.length > 5) list.removeChild(list.lastChild);
         }
 
         function calcularRisco() {
@@ -191,14 +231,14 @@
 
             resultDiv.style.display = 'block';
             if (taxaAcerto < 20) {
-                resultDiv.style.backgroundColor = '#d32f2f'; 
-                resultDiv.innerHTML = `🚨 ALTO RISCO<br>Bateu ${alvo.toFixed(2)}x em <b>${taxaAcerto.toFixed(1)}%</b> das vezes.<br>Aguenta <b>${derrotasSuportadas}</b> derrotas.`;
+                resultDiv.style.backgroundColor = '#d32f2f'; resultDiv.style.borderColor = '#f44336';
+                resultDiv.innerHTML = `🚨 ALTO RISCO<br>Bateu ${alvo.toFixed(2)}x em <b>${taxaAcerto.toFixed(1)}%</b> das vezes.<br>Sua banca aguenta <b>${derrotasSuportadas}</b> derrotas seguidas.`;
             } else if (taxaAcerto < 45) {
-                resultDiv.style.backgroundColor = '#f57c00'; 
-                resultDiv.innerHTML = `⚠️ RISCO MODERADO<br>Bateu ${alvo.toFixed(2)}x em <b>${taxaAcerto.toFixed(1)}%</b>.<br>Aguenta <b>${derrotasSuportadas}</b> derrotas.`;
+                resultDiv.style.backgroundColor = '#f57c00'; resultDiv.style.borderColor = '#ff9800';
+                resultDiv.innerHTML = `⚠️ RISCO MODERADO<br>Bateu ${alvo.toFixed(2)}x em <b>${taxaAcerto.toFixed(1)}%</b>.<br>Aguenta <b>${derrotasSuportadas}</b> derrotas seguidas.`;
             } else {
-                resultDiv.style.backgroundColor = '#388e3c'; 
-                resultDiv.innerHTML = `✅ RISCO BAIXO<br>Bateu ${alvo.toFixed(2)}x em <b>${taxaAcerto.toFixed(1)}%</b>.<br>Aguenta <b>${derrotasSuportadas}</b> derrotas.`;
+                resultDiv.style.backgroundColor = '#388e3c'; resultDiv.style.borderColor = '#4caf50';
+                resultDiv.innerHTML = `✅ RISCO BAIXO<br>Bateu ${alvo.toFixed(2)}x em <b>${taxaAcerto.toFixed(1)}%</b>.<br>Aguenta <b>${derrotasSuportadas}</b> derrotas seguidas.`;
             }
         }
 
