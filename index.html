@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Aviator Stats">
+    <title>Aviator Stats</title>
+    <link rel="manifest" href="manifest.json">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --bg: #121212; --card: #1e1e1e; --text: #ffffff; --accent: #b900ff; --blue: #00bfff; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 15px; }
+        .container { max-width: 600px; margin: 0 auto; padding-bottom: 30px; }
+        h1 { text-align: center; font-size: 1.5rem; color: var(--blue); margin-bottom: 20px;}
+        .card { background: var(--card); border-radius: 12px; padding: 15px; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        textarea { width: 100%; height: 120px; background: #2a2a2a; color: #fff; border: 1px solid #444; border-radius: 8px; padding: 10px; box-sizing: border-box; font-size: 16px; margin-bottom: 10px; resize: none; }
+        button { width: 100%; padding: 14px; background: var(--accent); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        button:active { opacity: 0.7; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        .stat-box { background: #2a2a2a; padding: 12px; border-radius: 8px; text-align: center; }
+        .stat-value { font-size: 1.3rem; font-weight: bold; color: var(--blue); }
+        .stat-label { font-size: 0.75rem; color: #aaa; margin-top: 4px;}
+        .chart-container { position: relative; height: 250px; width: 100%; margin-top: 15px;}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Aviator Stats 📊</h1>
+        
+        <div class="card">
+            <p style="margin-top:0; font-size: 0.9rem; color: #ccc;">Cole o histórico abaixo (ex: 1.53x 3.64x 2.42x...)</p>
+            <textarea id="historyInput" placeholder="Cole aqui os multiplicadores..."></textarea>
+            <button onclick="analisar()">Analisar Dados</button>
+        </div>
+
+        <div class="card" id="results" style="display: none;">
+            <h3 style="margin-top:0; text-align:center;">Estatísticas Reais</h3>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-value" id="totalRodadas">0</div>
+                    <div class="stat-label">Rodadas</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="media">0.00x</div>
+                    <div class="stat-label">Média</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="acima2x">0%</div>
+                    <div class="stat-label">Acima de 2.00x</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="acima10x">0%</div>
+                    <div class="stat-label">Acima de 10.00x</div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="myChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chartInstance = null;
+
+        function analisar() {
+            const input = document.getElementById('historyInput').value;
+            const matches = input.match(/[\d.]+x?/gi);
+            
+            if (!matches) {
+                alert("Nenhum número encontrado. Verifique o texto colado.");
+                return;
+            }
+
+            const valores = matches.map(m => parseFloat(m.replace('x', '').replace(',', '.'))).filter(v => !isNaN(v) && v > 0);
+
+            if (valores.length === 0) {
+                alert("Não foi possível extrair números válidos.");
+                return;
+            }
+
+            const total = valores.length;
+            const soma = valores.reduce((a, b) => a + b, 0);
+            const media = soma / total;
+            const acima2 = valores.filter(v => v >= 2).length;
+            const acima10 = valores.filter(v => v >= 10).length;
+            
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('totalRodadas').innerText = total;
+            document.getElementById('media').innerText = media.toFixed(2) + 'x';
+            document.getElementById('acima2x').innerText = ((acima2 / total) * 100).toFixed(1) + '%';
+            document.getElementById('acima10x').innerText = ((acima10 / total) * 100).toFixed(1) + '%';
+
+            gerarGrafico(valores);
+        }
+
+        function gerarGrafico(valores) {
+            const ctx = document.getElementById('myChart').getContext('2d');
+            
+            let faixas = { '1.0x - 1.5x': 0, '1.5x - 2.0x': 0, '2.0x - 5.0x': 0, '5.0x - 10x': 0, '10x+': 0 };
+            
+            valores.forEach(v => {
+                if (v < 1.5) faixas['1.0x - 1.5x']++;
+                else if (v < 2.0) faixas['1.5x - 2.0x']++;
+                else if (v < 5.0) faixas['2.0x - 5.0x']++;
+                else if (v < 10.0) faixas['5.0x - 10x']++;
+                else faixas['10x+']++;
+            });
+
+            if (chartInstance) { chartInstance.destroy(); }
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(faixas),
+                    datasets: [{
+                        label: 'Qtd. de Rodadas',
+                        data: Object.values(faixas),
+                        backgroundColor: ['#555', '#00bfff', '#b900ff', '#ff0080', '#ff0000'],
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#333' }, ticks: { color: '#aaa' } },
+                        x: { grid: { display: false }, ticks: { color: '#aaa' } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
